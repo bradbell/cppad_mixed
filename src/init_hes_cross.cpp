@@ -115,9 +115,9 @@ void cppad_mixed::init_hes_cross(
     assert( ran_like_fun_.Domain() == n_both );
     //
     // ------------------------------------------------------------------------
-    // forward Jacobian sparsity for partials w.r.t fixed effects
-    sparse_rc pattern_in(n_both, n_fixed_, n_fixed_);
-    for(size_t k = 0; k < n_fixed_; k++)
+    // forward Jacobian sparsity for partials w.r.t fixed and random effects
+    sparse_rc pattern_in(n_both, n_both, n_both);
+    for(size_t k = 0; k < n_both; k++)
         pattern_in.set(k, k, k);
     bool      transpose     = false;
     bool      dependency    = false;
@@ -127,7 +127,7 @@ void cppad_mixed::init_hes_cross(
         pattern_in, transpose, dependency, internal_bool, jac_pattern
     );
     // -----------------------------------------------------------------------
-    // reverse sparsity for partial w.r.t (theta, u) of partial w.r.t theta
+    // sparsity pattern for the Hessian w.r.t (theta, u)
     CppAD::vector<bool> select_range(m);
     select_range[0] = true;
     sparse_rc hes_pattern;
@@ -135,14 +135,12 @@ void cppad_mixed::init_hes_cross(
         select_range, transpose, internal_bool, hes_pattern
     );
     // ------------------------------------------------------------------------
-    // count number of elements in subset and extended sparsity pattern
-    // do not need to include first n_fixed_ rows of sparsity pattern.
+    // count number of elements in subset; i.e., the elements of the
+    // Hessian that have a random effect row and a fixed effect column.
     size_t n_subset = 0;
     for(size_t k = 0; k < hes_pattern.nnz(); k++)
-    {   if( hes_pattern.row()[k] >= n_fixed_ )
-        {   assert( hes_pattern.col()[k] < n_fixed_ );
+    {   if( hes_pattern.row()[k] >= n_fixed_ && hes_pattern.col()[k] < n_fixed_ )
             n_subset += 1;
-        }
     }
     // ------------------------------------------------------------------------
     // subset of sparstiy pattern that we are calculating
@@ -153,11 +151,9 @@ void cppad_mixed::init_hes_cross(
     for(size_t k = 0; k < hes_pattern.nnz(); k++)
     {   size_t ell = col_major[k];
         size_t r   = hes_pattern.row()[ell];
-        if( r >= n_fixed_ )
-        {   size_t c   = hes_pattern.col()[ell];
-            assert( c < n_fixed_ );
+        size_t c   = hes_pattern.col()[ell];
+        if( r >= n_fixed_ && c < n_fixed_ )
             subset_pattern.set(k_subset++, r, c);
-        }
     }
     assert( k_subset == n_subset );
     // ------------------------------------------------------------------------
@@ -174,7 +170,7 @@ void cppad_mixed::init_hes_cross(
         both,
         w,
         hes_cross_.subset,
-        subset_pattern,
+        hes_pattern,
         coloring,
         hes_cross_.work
     );

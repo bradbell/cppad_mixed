@@ -13,6 +13,7 @@ extern bool delta_ran_obj(void);
 extern bool der_var_hes(void);
 extern bool fixed_eq_constrain(void);
 extern bool fixed_lag(void);
+extern bool hes_cross_tst(void);
 extern bool laplace_obj_hes(void);
 extern bool laplace_obj_tst(void);
 extern bool ldlt_cholmod(void);
@@ -73,6 +74,7 @@ int main(void)
     RUN(delta_ran_obj);
     RUN(der_var_hes);
     RUN(fixed_lag);
+    RUN(hes_cross_tst);
     RUN(ldlt_cholmod);
     RUN(max_iter_neg);
     RUN(n_mixture);
