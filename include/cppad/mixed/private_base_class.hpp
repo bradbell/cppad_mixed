@@ -233,6 +233,7 @@ information for the cross partials of the Hessian of the
     CppAD::mixed::sparse_hes_rcv hes_cross_;
     //
     friend bool ::hes_cross_xam(void);
+    friend bool ::hes_cross_tst(void);
 /* {xrst_code}
 {xrst_spell_on}
 
