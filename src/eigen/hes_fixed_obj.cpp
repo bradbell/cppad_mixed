@@ -145,7 +145,7 @@ CppAD::mixed::d_sparse_rcv cppad_mixed::try_hes_fixed_obj(
         d_vector w_fix(n_fix_like);
         w_fix[0] = 1.0;
         for(size_t j = 1; j < n_fix_like; j++)
-            w_fix[0] = 0.0;
+            w_fix[j] = 0.0;
         //
         CppAD::mixed::sparse_mat_info fix_info;
         fix_like_hes(

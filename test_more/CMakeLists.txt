@@ -14,6 +14,7 @@ ADD_EXECUTABLE(test_more EXCLUDE_FROM_ALL test_more.cpp
     finalize.cpp
     fixed_eq_constrain.cpp
     fixed_lag.cpp
+    hes_fixed_abs.cpp
     laplace_obj_fun.cpp
     laplace_obj_hes.cpp
     laplace_obj_tst.cpp
