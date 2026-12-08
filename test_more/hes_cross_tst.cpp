@@ -1,9 +1,97 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: University of Washington <https://www.washington.edu>
 // SPDX-FileContributor: 2026 Joseph Wagner
+// SPDX-FileContributor: 2026 Bradley M. Bell
 // ----------------------------------------------------------------------------
-// Test the cross terms f_{u,theta} ( theta , u ) for a case where
-// the random effects are coupled; i.e., f_{u,u} is not diagonal.
+/*
+{xrst_begin hes_cross_tst dev}
+
+Test Random Likelihood Cross Partial Derivatives
+################################################
+Test the cross second partial derivatives of the random likelihood
+for a case where the random effects are coupled.
+
+Random Likelihood
+*****************
+The random likelihood
+:math:`f : \B{R}^2 \times \B{R}^2 \rightarrow \B{R}`
+is defined by
+
+.. math::
+
+    f(\theta, u) = u_0^2 + u_1^2 + \sum_{i=0}^2
+        \exp[ s_i(\theta, u) ] + y_i s_i( \theta, u )
+
+where
+
+.. math::
+
+    s_0( \theta , u ) = \theta_1 + u_0 \W{,}
+    s_1( \theta , u ) = \theta_0 + u_0 \W{,}
+    s_2( \theta , u ) = \theta_0 + u_0 + u_1
+
+The partials with respect to the random effects are given by
+
+.. math::
+
+    \partial_{u[j]} f (\theta, u) & =
+        2 u_j + \sum_{i=0}^2
+            \left( \exp[ s_i(\theta, u) ] + y_i \right)
+                \partial_{u[j]} s_i( \theta, u )
+    \\
+    \partial_{u[j]} s_i( \theta , u ) & =
+        \begin{cases}
+            1 & \mbox{if j = 0} \\
+            1 & \mbox{if j = 1 and i = 2} \\
+            0 & \mbox{if j = 1 and i < 2}
+        \end{cases}
+
+Substituting for the partials
+:math:`\partial_{u[j]} s_i ( \theta, u)` we obtain
+
+.. math::
+
+    \partial_{u[0]} f (\theta, u) & =
+        2 u_0 + \sum_{i=0}^2 \exp[ s_i(\theta, u) ] + y_i
+    \\
+    \partial_{u[1]} f (\theta, u) & =
+        2 u_1 + \exp[ s_2(\theta, u) ] + y_2
+
+The second cross partials are given by
+
+.. math::
+
+    \partial_{u[0], \theta[k]} f (\theta, u) & =
+        \sum_{i=0}^2 \exp[ s_i(\theta, u) ] \partial_{\theta[k]} s_i(\theta, u)
+    \\
+    \partial_{u[1], \theta[k]} f (\theta, u) & =
+        \exp[ s_2(\theta, u) ] \partial_{\theta[k]} s_2(\theta, u)
+    \\
+    \partial_{\theta[k]} s_i( \theta , u ) & =
+        \begin{cases}
+            1 & \mbox{if k = 1 and i = 0} \\
+            1 & \mbox{if k = 0 and i > 0} \\
+            0 & \mbox{otherwise}
+       \end{cases}
+
+Substituting for the partials
+:math:`\partial_{\theta[k]} s_i ( \theta, u)` we obtain
+
+.. math::
+
+    \\
+    \partial_{u[0], \theta[0]} f (\theta, u) & =
+        \exp[ s_1(\theta, u) ]  + \exp[ s_2(\theta, u) ]
+    \\
+    \partial_{u[0], \theta[1]} f (\theta, u) & = \exp[ s_0(\theta, u) ]
+    \\
+    \partial_{u[1], \theta[0]} f (\theta, u) & = \exp[ s_2(\theta, u) ]
+    \\
+    \partial_{u[1], \theta[1]} f (\theta, u) & =  0
+
+
+{xrst_end hes_cross_tst}
+*/
 //
 // f(theta, u) = sum_i [ exp( s_i ) - y_i * s_i ] + ( u_0^2 + u_1^2 ) / 2
 // where

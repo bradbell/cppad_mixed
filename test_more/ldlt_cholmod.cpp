@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: University of Washington <https://www.washington.edu>
-// SPDX-FileContributor: 2014-22 Bradley M. Bell
+// SPDX-FileContributor: 2014-26 Bradley M. Bell
 // ----------------------------------------------------------------------------
 # include <cppad/mixed/ldlt_cholmod.hpp>
 # include <limits>
@@ -286,7 +286,7 @@ bool ldlt_cholmod_2(void)
     // check its value
     ok &= std::fabs( logdet_H / std::log(10.0) - 1.0 ) <= eps;
     //
-    // use solve_H to solve for the entie inverse matrix one column at a time
+    // use solve_H to solve for the entire inverse matrix one column at a time
     {   CppAD::vector<size_t> row(4);
         for(size_t k = 0; k < 4; ++k)
             row[k] = k;

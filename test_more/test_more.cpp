@@ -1,7 +1,30 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: University of Washington <https://www.washington.edu>
-// SPDX-FileContributor: 2014-22 Bradley M. Bell
+// SPDX-FileContributor: 2014-26 Bradley M. Bell
 // ----------------------------------------------------------------------------
+/*
+{xrst_begin test_more_devel.cpp dev}
+
+Run C++ Examples
+################
+
+Syntax
+******
+``build/test_more/test_more``
+
+Purpose
+*******
+This runs all the C++ tests and prints out their correctness
+results together with a summary result at the end.
+
+Documentation for Some Tests
+****************************
+{xrst_toc_table
+    test_more/hes_cross_tst.cpp
+}
+
+{xrst_end test_more_devel.cpp}
+*/
 # include <iostream>
 # include <cassert>
 # include <cstring>
