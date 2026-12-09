@@ -13,10 +13,15 @@ Cross Terms of Sparse Hessian w.r.t Fixed and Random Effects
 
 Syntax
 ******
+::
 
-| *mixed_object* . ``init_hes_cross`` (
-| |tab| *fixed_vec* , *random_vec*
-| )
+    mixed_object.init_hes_cross(fixed_vec, random_vec)
+
+Prototype
+*********
+{xrst_literal ,
+    BEGIN_INIT_HES_CROSS, END_INIT_HES_CROSS
+}
 
 Private
 *******
@@ -40,21 +45,13 @@ derived from the ``cppad_mixed`` base class.
 
 fixed_vec
 *********
-This argument has prototype
-
-    ``const CppAD::vector<double>&`` *fixed_vec*
-
-It specifies the value of the
+This specifies the value of the
 :ref:`fixed effects<problem@Notation@Fixed Effects, theta>`
 vector :math:`\theta` at which the initialization is done.
 
 random_vec
 **********
-This argument has prototype
-
-    ``const CppAD::vector<double>&`` *random_vec*
-
-It specifies the value of the
+This specifies the value of the
 :ref:`random effects<problem@Notation@Random Effects, u>`
 vector :math:`u` at which the initialization is done.
 
@@ -84,10 +81,11 @@ can be used for the ADFun object in the
 Order
 *****
 The results are in column major order; i.e.,
+::
 
-| |tab| ``hes_cross_.subset.col`` ()[ *k* ] <= ``hes_cross_.subset.col`` ()[ *k* +1]
-| |tab| ``if`` ( ``hes_cross_.subset.col`` ()[ *k* ] == ``hes_cross_.subset.col`` ()[ *k* +1] )
-| |tab| |tab| ``hes_cross_.subset.row`` ()[ *k* ] < ``hes_cross_.subset.row`` ()[ *k* +1]
+    hes_cross_.subset.col()[k] <= hes_cross_.subset.col()[k+1]
+    if( hes_cross_.subset.col()[k] == hes_cross_.subset.col()[k+1] )
+        hes_cross_.subset.row()[k] < hes_cross_.subset.row()[k+1]
 
 {xrst_toc_hidden
     example/private/hes_cross.cpp
@@ -100,12 +98,13 @@ It returns true, if the test passes, and false otherwise.
 
 {xrst_end init_hes_cross}
 */
-
+// BEGIN_INIT_HES_CROSS
 void cppad_mixed::init_hes_cross(
     const d_vector& fixed_vec         ,
     const d_vector& random_vec        )
 {   assert( ! init_hes_cross_done_ );
     assert( init_ran_like_done_ );
+    // END_INIT_HES_CROSS
     //
     size_t m      = 1;
     size_t n_both = n_fixed_ + n_random_;
