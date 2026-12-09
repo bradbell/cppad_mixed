@@ -90,14 +90,16 @@ namespace {
 int main(void)
 {
     // This comment expected by tools/test_one.sh
-    // BEGIN_SORT_THIS_LIST_PLUS_1
-    RUN(fixed_eq_constrain);
+    // BEGIN_SORT_THIS_LINE_PLUS_1
     RUN(abs_fix_con);
     RUN(binomial);
     RUN(delta_ran_obj);
     RUN(der_var_hes);
+    RUN(fixed_eq_constrain);
     RUN(fixed_lag);
     RUN(hes_cross_tst);
+    RUN(laplace_obj_hes);
+    RUN(laplace_obj_tst);
     RUN(ldlt_cholmod);
     RUN(max_iter_neg);
     RUN(n_mixture);
@@ -106,8 +108,6 @@ int main(void)
     RUN(no_random_info);
     RUN(opt_ran_fail);
     RUN(ran_obj_tst);
-    RUN(laplace_obj_hes);
-    RUN(laplace_obj_tst);
     RUN(sample_fixed_1);
     RUN(sample_fixed_2);
     RUN(scale_one);
@@ -115,7 +115,7 @@ int main(void)
     RUN(zero_random_one);
     RUN(zero_random_two);
     // RUN(scale_two); not yet working
-    // END_SORT_THIS_LIST_MINUS_2
+    // END_SORT_THIS_LINE_MINUS_2
     // This comment also expected by tools/test_one.sh
 
     // summary report
