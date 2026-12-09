@@ -69,8 +69,8 @@ do
         fi
         found='yes'
 cat << EOF > test_one.1
-/This comment expected by bin\\/test_one.sh/b start_run
-/This comment also expected by bin\\/test_one.sh/b end_run
+/This comment expected by tools\\/test_one.sh/b start_run
+/This comment also expected by tools\\/test_one.sh/b end_run
 b done
 #
 : start_run
