@@ -19,14 +19,15 @@ is defined by
 
 .. math::
 
-    f(\theta, u) = u_0^2 + u_1^2 + \sum_{i=1}^2 \exp[ s_i(\theta, u) ]
+    f(\theta, u) = u_0^2 + u_1^2 + \sum_{i=0}^2
+        \exp[ s_i(\theta, u) ] + s_i( \theta, u )
 
 where
 
 .. math::
 
-    s_0( \theta , u ) = \theta_0 + u_0 \W{,}
-    s_1( \theta , u ) = \theta_1 + u_0 \W{,}
+    s_0( \theta , u ) = \theta_1 + u_0 \W{,}
+    s_1( \theta , u ) = \theta_0 + u_0 \W{,}
     s_2( \theta , u ) = \theta_0 + u_0 + u_1
 
 The partials with respect to the random effects are given by
@@ -34,7 +35,7 @@ The partials with respect to the random effects are given by
 .. math::
 
     \partial_{u[j]} f (\theta, u) & =
-        2 u_j + \sum_{i=1}^2
+        2 u_j + \sum_{i=0}^2
             \exp[ s_i(\theta, u) ] \partial_{u[j]} s_i( \theta, u )
     \\
     \partial_{u[j]} s_i( \theta , u ) & =
@@ -50,7 +51,7 @@ Substituting for the partials
 .. math::
 
     \partial_{u[0]} f (\theta, u) & =
-        2 u_0 + \sum_{i=1}^2 \exp[ s_i(\theta, u) ]
+        2 u_0 + \sum_{i=0}^2 \exp[ s_i(\theta, u) ]
     \\
     \partial_{u[1]} f (\theta, u) & =
         2 u_1 + \exp[ s_2(\theta, u) ]
@@ -60,15 +61,15 @@ The second cross partials are given by
 .. math::
 
     \partial_{u[0], \theta[k]} f (\theta, u) & =
-        \sum_{i=1}^2 \exp[ s_i(\theta, u) ] \partial_{\theta[k]} s_i(\theta, u)
+        \sum_{i=0}^2 \exp[ s_i(\theta, u) ] \partial_{\theta[k]} s_i(\theta, u)
     \\
     \partial_{u[1], \theta[k]} f (\theta, u) & =
         \exp[ s_2(\theta, u) ] \partial_{\theta[k]} s_2(\theta, u)
     \\
     \partial_{\theta[k]} s_i( \theta , u ) & =
         \begin{cases}
-            1 & \mbox{if k = 0 and } i \ne 1 \\
-            1 & \mbox{if k = 1 and i = 1} \\
+            1 & \mbox{if k = 1 and i = 0} \\
+            1 & \mbox{if k = 0 and i > 0} \\
             0 & \mbox{otherwise}
        \end{cases}
 
@@ -78,9 +79,10 @@ Substituting for the partials
 .. math::
 
     \\
-    \partial_{u[0], \theta[0]} f (\theta, u) & = \exp[ s_2(\theta, u) ]
+    \partial_{u[0], \theta[0]} f (\theta, u) & =
+        \exp[ s_1(\theta, u) ]  + \exp[ s_2(\theta, u) ]
     \\
-    \partial_{u[0], \theta[1]} f (\theta, u) & = \exp[ s_1(\theta, u) ]
+    \partial_{u[0], \theta[1]} f (\theta, u) & = \exp[ s_0(\theta, u) ]
     \\
     \partial_{u[1], \theta[0]} f (\theta, u) & = \exp[ s_2(\theta, u) ]
     \\
@@ -90,16 +92,16 @@ Substituting for the partials
 {xrst_end hes_cross_tst}
 */
 //
-// f(theta, u) = sum_i [ exp( s_i ) ] + ( u_0^2 + u_1^2 ) / 2
+// f(theta, u) = sum_i exp( s_i )  + ( u_0^2 + u_1^2 ) / 2
 // where
 // s_0 = theta_1 + u_0
 // s_1 = theta_0 + u_0
 // s_2 = theta_0 + u_0 + u_1
 //
 // The non-zero cross terms are
-// f_{u(0),theta(0)} = exp( s_2 )
+// f_{u(0),theta(0)} = exp( s_1 ) + exp( s_2 )
+// f_{u(0),theta(1)} = exp( s_0 )
 // f_{u(1),theta(0)} = exp( s_2 )
-// f_{u(0),theta(1)} = exp( s_1 )
 
 # include <cppad/cppad.hpp>
 # include <cppad/mixed/cppad_mixed.hpp>
@@ -113,8 +115,8 @@ namespace {
     template <class Scalar>
     vector<Scalar> row_sum(const vector<Scalar>& theta, const vector<Scalar>& u)
     {   vector<Scalar> s(3);
-        s[0] = theta[0] + u[0];
-        s[1] = theta[1] + u[0];
+        s[0] = theta[1] + u[0];
+        s[1] = theta[0] + u[0];
         s[2] = theta[0] + u[0] + u[1];
         return s;
     }
@@ -123,11 +125,11 @@ namespace {
     public:
         // constructor
         mixed_derived(
-            size_t n_fixed                             ,
-            size_t n_random                            ,
-            bool   quasi_fixed                         ,
-            bool   bool_sparsity                       ,
-            const CppAD::mixed::d_sparse_rcv&    A_rcv )
+            size_t n_fixed                    ,
+            size_t n_random                   ,
+            bool   quasi_fixed                ,
+            bool   bool_sparsity              ,
+            const CppAD::mixed::d_sparse_rcv&    A_rcv)
             :
             cppad_mixed(n_fixed, n_random, quasi_fixed, bool_sparsity, A_rcv)
         {   assert( n_fixed == 2 );
@@ -140,7 +142,7 @@ namespace {
         {   a1_vector vec(1);
             vec[0] = a1_double(0.0);
             a1_vector s = row_sum(theta, u);
-            for(size_t i = 1; i < s.size(); i++)
+            for(size_t i = 0; i < s.size(); i++)
                 vec[0] += CppAD::exp( s[i] );
             for(size_t k = 0; k < u.size(); k++)
                 vec[0] += u[k] * u[k] / a1_double(2.0);
@@ -167,17 +169,16 @@ namespace {
             size_t j = col[k];
             double check;
             if( i == 0 && j == 0 )
-                check = std::exp( s[2] );
+                check = std::exp( s[1] ) + std::exp( s[2] );
             else if( i == 1 && j == 0 )
                 check = std::exp( s[2] );
             else
             {   ok   &= i == 0 && j == 1;
-                check = std::exp( s[1] );
+                check = std::exp( s[0] );
             }
             /*
-            std::cout << "i = " << i << ", j = " << j;
-            std::cout << ", val[k] = " << val[k] << ", check = " << check;
-            std::cout << "\n";
+            std::cout << "\ni = " << i << ", j = " << j
+                << ", val = " << val[k] << ", check = " << check << "\n";
             */
             ok &= fabs( val[k] / check - 1.0 ) <= eps;
         }
