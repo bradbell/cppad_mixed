@@ -20,12 +20,15 @@ mm-dd
 
 12-10
 =====
-There was a bug in the calculation of partial of the random likelihood
-:ref:`f(theta, u) <theory@Random Likelihood, f(theta, u)>`
-with respect to the random and fixed effects
-:math:`f_{u, \theta} ( \theta , u )`; see this
-`pull request <https://github.com/bradbell/cppad_mixed/pull/3>`_ .
-This has bee fixed.
+#.  There was a bug in the calculation of partial of the random likelihood
+    :ref:`f(theta, u) <theory@Random Likelihood, f(theta, u)>`
+    with respect to the random and fixed effects
+    :math:`f_{u, \theta} ( \theta , u )`; see this
+    `pull request <https://github.com/bradbell/cppad_mixed/pull/3>`_ .
+    This has been fixed.
+
+#.  Some broken documentation links to external web pages were fixed.
+
 
 07-02
 =====

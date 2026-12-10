@@ -165,8 +165,8 @@ SET(CMAKE_SKIP_BUILD_RPATH FALSE)
 SET(CMAKE_BUILD_WITH_INSTALL_RPATH FALSE)
 #
 # CMAKE_INSTAL_RPATH_USE_LINK_PATH
-# add the automatically determined parts of the RPATH
-# which point to directories outside the build tree to the install RPATH
+# automatically add external library directories, used during linking,
+# to the runtime search path (RPATH) of your installed binaries.
 SET(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
 #
 # isSystemDir

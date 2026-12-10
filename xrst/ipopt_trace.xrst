@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # SPDX-FileCopyrightText: University of Washington <https://www.washington.edu>
-# SPDX-FileContributor: 2014-22 Bradley M. Bell
+# SPDX-FileContributor: 2014-26 Bradley M. Bell
 # ----------------------------------------------------------------------------
 {xrst_begin ipopt_trace}
 {xrst_spell
@@ -20,7 +20,7 @@ Discussion
 The following is a description, by column name, of the output for each iteration
 when its *print_level* option is ``5`` .
 This information comes from the
-`ipopt output <https://coin-or.github.io/Ipopt/OUTPUT.html>`_
+`ipopt output <https://www.coin-or.org/Ipopt/OUTPUT.html>`_
 documentation.
 
 iter

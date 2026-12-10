@@ -177,10 +177,8 @@ can be used to find the directory where ``%pkg%.pc`` is located.
 
 LD_LIBRARY_PATH
 ===============
-The library locations are set at link time using cmake's
-`always full rpath <https://gitlab.kitware.com/cmake/community/-/wikis/doc/cmake/RPATH-handling>`_
-commands.
-It should not be necessary to set ``LD_LIBRARY_PATH`` in order for
+The library locations are set at link time using cmake's RPATH commands.
+It should no longer be necessary to set ``LD_LIBRARY_PATH`` in order for
 ``cppad_mixed`` to work if you specify the directory using an
 ``rpath`` command when you build your executable.
 
