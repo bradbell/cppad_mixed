@@ -18,9 +18,18 @@ Release Notes for 2026
 mm-dd
 *****
 
+12-10
+=====
+There was a bug in the calculation of partial of the random likelihood
+:ref:`f(theta, u) <theory@Random Likelihood, f(theta, u)>`
+with respect to the random and fixed effects
+:math:`f_{u, \theta} ( \theta , u )`; see this
+`pull request <https://github.com/bradbell/cppad_mixed/pull/3>`_ .
+This has bee fixed.
+
 07-02
 =====
-#.  The newer g++ (16.1.1 20260515) requires including <cassert> when using
+#.  The newer g++ (16.1.1 20260515) requires ``#include <cassert>`` when using
     asserts. The code has been fixed to do this.
 #.  Update the development tools using xrst.git/bin/dev_tools.sh.
     This also required moving the tools from the bin to tools directory.
