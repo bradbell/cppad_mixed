@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SPDX-FileCopyrightText: University of Washington <https://www.washington.edu>
-// SPDX-FileContributor: 2014-22 Bradley M. Bell
+// SPDX-FileContributor: 2014-26 Bradley M. Bell
+// SPDX-FileContributor: 2026 Joseph Wagner
 // ----------------------------------------------------------------------------
 # include <cppad/mixed/cppad_mixed.hpp>
 # include <cppad/mixed/is_finite_vec.hpp>
@@ -61,16 +62,16 @@ The input value of the member variable
 
     ``CppAD::mixed::sparse_hes_rcv hes_cross_``
 
-does not matter.
-Upon return it contains the
-:ref:`sparse_hes_info-name`
-for the Hessian
+does not matter.  Upon return it contains the
+:ref:`sparse_hes_info-name` for the Hessian
 
 .. math::
 
     f_{u,\theta} ( \theta , u )
 
-see :ref:`f(theta, u)<theory@Random Likelihood, f(theta, u)>`
+see :ref:`f(theta, u)<theory@Random Likelihood, f(theta, u)>` .
+Note that this row dimension (column dimension)
+is the number of random effects (fixed effects) .
 
 ran_like_fun\_, ran_like_a1fun\_
 ================================
@@ -104,17 +105,18 @@ void cppad_mixed::init_hes_cross(
     const d_vector& random_vec        )
 {   assert( ! init_hes_cross_done_ );
     assert( init_ran_like_done_ );
-    // END_INIT_HES_CROSS
-    //
-    size_t m      = 1;
-    size_t n_both = n_fixed_ + n_random_;
     assert( fixed_vec.size() == n_fixed_ );
     assert( random_vec.size() == n_random_ );
-    assert( ran_like_fun_.Range()  == m );
-    assert( ran_like_fun_.Domain() == n_both );
+    assert( ran_like_fun_.Range()  == 1 );
+    assert( ran_like_fun_.Domain() == n_fixed_ + n_random_ );
+    // END_INIT_HES_CROSS
     //
-    // ------------------------------------------------------------------------
-    // forward Jacobian sparsity for partials w.r.t fixed and random effects
+    // m, n_both
+    size_t m      = 1;
+    size_t n_both = n_fixed_ + n_random_;
+    //
+    // jac_sparsity
+    // sparsity for Jacobian of the random likelihood f(theta, u)
     sparse_rc pattern_in(n_both, n_both, n_both);
     for(size_t k = 0; k < n_both; k++)
         pattern_in.set(k, k, k);
@@ -125,7 +127,8 @@ void cppad_mixed::init_hes_cross(
     ran_like_fun_.for_jac_sparsity(
         pattern_in, transpose, dependency, internal_bool, jac_pattern
     );
-    // -----------------------------------------------------------------------
+    //
+    // hes_pattern
     // sparsity pattern for the Hessian w.r.t (theta, u)
     CppAD::vector<bool> select_range(m);
     select_range[0] = true;
@@ -133,18 +136,21 @@ void cppad_mixed::init_hes_cross(
     ran_like_fun_.rev_hes_sparsity(
         select_range, transpose, internal_bool, hes_pattern
     );
-    // ------------------------------------------------------------------------
-    // count number of elements in subset; i.e., the elements of the
-    // Hessian that have a random effect row and a fixed effect column.
+    //
+    // n_subset
+    // number of elements in the subset of the Hessian we are calculating; i.e,
+    // elements of Hessian that have a random effect row and a
+    // fixed effect column f_{u, theta) (theta, u) .
     size_t n_subset = 0;
     for(size_t k = 0; k < hes_pattern.nnz(); k++)
-    {   if( hes_pattern.row()[k] >= n_fixed_ && hes_pattern.col()[k] < n_fixed_ )
+    {   size_t r = hes_pattern.row()[k];
+        size_t c = hes_pattern.col()[k];
+        if( r >= n_fixed_ && c < n_fixed_ )
             n_subset += 1;
     }
-    // ------------------------------------------------------------------------
-    // subset of sparstiy pattern that we are calculating
+    //
+    // subset_pattern
     sparse_rc subset_pattern(n_both, n_both, n_subset);
-    // column major ordering
     s_vector col_major = hes_pattern.col_major();
     size_t k_subset = 0;
     for(size_t k = 0; k < hes_pattern.nnz(); k++)
@@ -155,12 +161,13 @@ void cppad_mixed::init_hes_cross(
             subset_pattern.set(k_subset++, r, c);
     }
     assert( k_subset == n_subset );
-    // ------------------------------------------------------------------------
+    //
+    // both
     // create a d_vector containing (theta, u)
     d_vector both(n_both);
     pack(fixed_vec, random_vec, both);
-    // ------------------------------------------------------------------------
-    // set hes_cross_
+    //
+    // hes_cross_
     d_vector w(m);
     w[0] = 1.0;
     std::string coloring = "cppad.symmetric";
