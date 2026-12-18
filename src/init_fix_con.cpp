@@ -172,12 +172,12 @@ void cppad_mixed::init_fix_con(const d_vector& fixed_vec )
     // ------------------------------------------------------------------------
     // no need to recalculate forward sparsity pattern.
     //
-    // sparsity pattern for the Hessian
+    // sparsity pattern for the Hessian of a weighted sum of the constraints
+    // (every constraint can have a non-zero weight)
     size_t m = fix_con_fun_.Range();
     CppAD::vector<bool> select_range(m);
     for(size_t i = 0; i < m; i++)
-        select_range[i] = false;
-    select_range[0] = true;
+        select_range[i] = true;
     sparse_rc hes_pattern;
     fix_con_fun_.rev_hes_sparsity(
         select_range, transpose, internal_bool, hes_pattern
