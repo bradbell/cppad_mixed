@@ -27,6 +27,7 @@ grep -P '^\t*friend *bool *::' cppad_mixed.hpp | \
 extern bool delta_ran_obj(void);
 extern bool der_var_hes(void);
 extern bool fix_con_eval_xam(void);
+extern bool fix_con_hes_pattern(void);
 extern bool fix_con_hes_xam(void);
 extern bool fix_con_jac_xam(void);
 extern bool fix_like_eval_xam(void);
