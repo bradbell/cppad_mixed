@@ -12,9 +12,11 @@ ADD_EXECUTABLE(test_more EXCLUDE_FROM_ALL test_more.cpp
     delta_ran_obj.cpp
     der_var_hes.cpp
     finalize.cpp
+    fix_con_hes_pattern.cpp
     fixed_eq_constrain.cpp
     fixed_lag.cpp
     hes_cross_tst.cpp
+    laplace_hes_pattern.cpp
     laplace_obj_fun.cpp
     laplace_obj_hes.cpp
     laplace_obj_tst.cpp

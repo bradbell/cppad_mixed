@@ -15,6 +15,27 @@
 Release Notes for 2026
 ######################
 
+Pull Request 4
+**************
+Two bugs in the calculation of sparse Hessians have been fixed; see
+`pull request 4 <https://github.com/bradbell/cppad_mixed/pull/4>`_ .
+Both affected :ref:`optimize_fixed-name` when
+:ref:`derived_ctor@quasi_fixed` was false.
+
+#.  The Hessian, with respect to the fixed effects,
+    of the Laplace part of the fixed effects objective
+    :ref:`H(beta, theta, u)<theory@Approximate Laplace Objective, H(beta, theta, u)>` .
+    When this Hessian was sparse,
+    some of its off diagonal elements could have another element
+    added to them.
+    This also affected :ref:`hes_fixed_obj-name` .
+
+#.  The Hessian of the :ref:`fix_constraint-name` function
+    when there was more than one constraint.
+    A second derivative was left out if it was zero for
+    the first constraint and non-zero for one of the others,
+    and the second derivatives that were computed could be wrong.
+
 mm-dd
 *****
 

@@ -654,6 +654,7 @@ See :ref:`fix_con_hes-name`
         d_vector&              val_out
     );
     friend bool ::fix_con_hes_xam(void);
+    friend bool ::fix_con_hes_pattern(void);
 /* {xrst_code}
 {xrst_spell_on}
 

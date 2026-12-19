@@ -156,6 +156,8 @@ void cppad_mixed::init_laplace_obj_hes(
     //
     // compute work for reuse during sparse Hessian calculations
     // (value of weight vecgttor does not affectg work, but avoid warnings)
+    // The subset is the lower triangle, but sparse_hes needs the sparsity
+    // pattern for the entire Hessian to choose the colors.
     d_vector weight(m);
     for(size_t i = 0; i < m; i++)
         weight[i] = 1.0;
@@ -164,7 +166,7 @@ void cppad_mixed::init_laplace_obj_hes(
         beta                   ,
         weight                 ,
         laplace_obj_hes_.subset ,
-        beta_beta_pattern      ,
+        hes_pattern            ,
         coloring               ,
         laplace_obj_hes_.work
     );
